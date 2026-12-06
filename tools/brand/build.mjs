@@ -108,7 +108,10 @@ function asset(name, w, h, body, options = {}) {
 for (const [theme, fg] of [['black', colors.ink], ['white', colors.paper]]) {
   asset('logos/mark-' + theme, 1024, 1024, mark(0, 0, 1024, fg), { transparent: true })
   asset('logos/seal-' + theme, 1024, 1024, mark(0, 0, 1024, fg === colors.ink ? colors.seal : colors.sealDark), { transparent: true })
-  asset('logos/lockup-' + theme, 720, 176, lockup(16, 16, 144, fg), { transparent: true })
+  // Balance the seal's visible inset against the outlined wordmark's right edge.
+  const right = 144 * 1.22 + line('Sekisho', 144 * 0.74, 620, -0.03).bounds.maxX
+  const left = (720 - 144 / 16 - right) / 2
+  asset('logos/readme-centered-' + theme, 720, 176, lockup(left, 16, 144, fg), { transparent: true })
   asset('logos/stacked-' + theme, 640, 600, mark(176, 44, 288, fg === colors.ink ? colors.seal : colors.sealDark) + text('Sekisho', 320, 476, 118, 620, fg, 'center', -0.03), { transparent: true })
   asset('logos/wordmark-' + theme, 960, 240, text('Sekisho', 480, 183, 206, 620, fg, 'center', -0.03), { transparent: true, hasMark: false })
 }
@@ -289,7 +292,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 writeFileSync(resolve(out, 'preview.html'), html)
 if (!standalone) {
   // Only promote the assets used by repository documentation. Full exports stay in dist.
-  for (const name of ['logos/lockup-black.svg', 'logos/lockup-white.svg', 'social/github-dark.svg', 'social/github-dark.png', 'tokens.json']) {
+  for (const name of ['logos/readme-centered-black.svg', 'logos/readme-centered-white.svg', 'social/github-dark.svg', 'social/github-dark.png', 'tokens.json']) {
     const target = resolve(root, 'brand', name)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(resolve(out, name), target)
