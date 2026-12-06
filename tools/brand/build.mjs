@@ -80,32 +80,33 @@ function lockup(x, y, size, fill = colors.ink) {
   return mark(x, y, size, seal) + text('Sekisho', x + size * 1.22, y + size * 0.76, size * 0.74, 620, fill, 'left', -0.03)
 }
 
-// Original angular lettering: square bowls, heavy bars, and diagonal blade-like cuts.
-// Bounds include the seal's visible inset so the complete artwork is centered.
+// Original light ink lettering with rounded strokes and gently curved terminals.
+// Include stroke extents and the seal inset when centering the visible artwork.
 function readmeLockup(fill) {
   const letters = {
-    S: 'M68 0H0V58H48V80H0V100H68V40H20V20H62Z',
-    E: 'M0 0H68L62 20H20V40H58V60H20V80H68L62 100H0Z',
-    K: 'M0 0H20V40L48 0H70L38 48L70 100H46L20 60V100H0Z',
-    I: 'M0 0H28V100H8V20H0Z',
-    H: 'M0 0H20V40H48V0H68V100H48V60H20V100H0Z',
-    O: 'M0 0H68V100H0ZM20 20V80H48V20Z',
+    S: 'M62 7Q40 0 15 5Q0 9 2 27Q3 42 24 46L44 50Q65 55 64 73Q63 94 42 98Q20 102 0 94',
+    E: 'M64 4H3V96H64M3 49H53',
+    K: 'M3 3V97M63 3L5 55M29 35Q42 65 65 97',
+    I: 'M12 3V97',
+    H: 'M3 3V97M63 3V97M3 49H63',
+    O: 'M33 3Q3 3 3 30V70Q3 97 33 97Q63 97 63 70V30Q63 3 33 3Z',
   }
-  const scale = 1.02
-  const gap = 9
+  const scale = 1.05
+  const stroke = 10
+  const gap = 13
   let cursor = 0
   const shapes = [...'SEKISHO'].map((letter) => {
-    const shape = '<path fill-rule="evenodd" transform="translate(' + cursor + ' 0)" d="' + letters[letter] + '"/>'
-    cursor += (letter === 'I' ? 28 : letter === 'K' ? 70 : 68) + gap
+    const shape = '<path transform="translate(' + cursor + ' 0)" d="' + letters[letter] + '"/>'
+    cursor += (letter === 'I' ? 24 : 66) + gap
     return shape
   }).join('')
   const sealSize = 144
   const sealInset = sealSize / 16
   const visibleSeal = sealSize * 0.875
-  const wordWidth = (cursor - gap) * scale
+  const wordWidth = (cursor - gap + stroke) * scale
   const left = (720 - visibleSeal - 32 - wordWidth) / 2
   return mark(left - sealInset, 16, sealSize, fill === colors.ink ? colors.seal : colors.sealDark) +
-    '<g aria-label="Sekisho" fill="' + fill + '" transform="translate(' + num(left + visibleSeal + 32) + ' 37) scale(' + scale + ')">' + shapes + '</g>'
+    '<g aria-label="Sekisho" fill="none" stroke="' + fill + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + num(left + visibleSeal + 32 + stroke * scale / 2) + ' 35.5) scale(' + scale + ')">' + shapes + '</g>'
 }
 
 function document(w, h, body, title) {
@@ -135,7 +136,7 @@ function asset(name, w, h, body, options = {}) {
 for (const [theme, fg] of [['black', colors.ink], ['white', colors.paper]]) {
   asset('logos/mark-' + theme, 1024, 1024, mark(0, 0, 1024, fg), { transparent: true })
   asset('logos/seal-' + theme, 1024, 1024, mark(0, 0, 1024, fg === colors.ink ? colors.seal : colors.sealDark), { transparent: true })
-  asset('logos/readme-angular-' + theme, 720, 176, readmeLockup(fg), { transparent: true })
+  asset('logos/readme-ink-' + theme, 720, 176, readmeLockup(fg), { transparent: true })
   asset('logos/stacked-' + theme, 640, 600, mark(176, 44, 288, fg === colors.ink ? colors.seal : colors.sealDark) + text('Sekisho', 320, 476, 118, 620, fg, 'center', -0.03), { transparent: true })
   asset('logos/wordmark-' + theme, 960, 240, text('Sekisho', 480, 183, 206, 620, fg, 'center', -0.03), { transparent: true, hasMark: false })
 }
@@ -316,7 +317,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 writeFileSync(resolve(out, 'preview.html'), html)
 if (!standalone) {
   // Only promote the assets used by repository documentation. Full exports stay in dist.
-  for (const name of ['logos/readme-angular-black.svg', 'logos/readme-angular-white.svg', 'social/github-dark.svg', 'social/github-dark.png', 'tokens.json']) {
+  for (const name of ['logos/readme-ink-black.svg', 'logos/readme-ink-white.svg', 'social/github-dark.svg', 'social/github-dark.png', 'tokens.json']) {
     const target = resolve(root, 'brand', name)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(resolve(out, name), target)
