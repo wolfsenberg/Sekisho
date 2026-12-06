@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/readme-mincho-white.svg">
-    <img src="brand/logos/readme-mincho-black.svg" alt="Sekisho" width="407">
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/readme-angular-white.svg">
+    <img src="brand/logos/readme-angular-black.svg" alt="Sekisho" width="407">
   </picture>
 </p>
 

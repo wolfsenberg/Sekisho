@@ -27,13 +27,6 @@ The Radix dropdown menu is pinned to 2.1.16 alongside Dialog 1.1.15 so they shar
 - chi: https://github.com/go-chi/chi, version `v5.3.2`, MIT; full text in `licenses/chi.txt`. Used for HTTP routing over `net/http`.
 - sqlc: https://github.com/sqlc-dev/sqlc, version `v1.31.1`, MIT. Used during development to generate Go from SQL; the generator itself is not shipped in the runtime binary.
 
-## Kaisei Tokumin
-
-- Project: https://github.com/google/fonts/tree/main/ofl/kaiseitokumin.
-- Copyright: 2020 The Kaisei Project Authors.
-- License: SIL OFL 1.1; full text in `brand/source/KaiseiTokumin-OFL.txt`.
-- Integration: Bold lettering outlined as SVG paths in the centered README lockups.
-
 ## Geist
 
 - Project: https://github.com/vercel/geist-font

@@ -19,7 +19,6 @@ const small = existsSync(resolve(root, standalone ? 'source/mark-small.svg' : 'd
   : approved
 const smallPaths = [...small.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)].map((m) => '<path fill-rule="evenodd" d="' + m[1] + '"/>').join('')
 const baseFont = fontkit.openSync(resolve(source, 'Geist.ttf'))
-const readmeFont = fontkit.openSync(resolve(source, 'KaiseiTokumin-Bold.ttf'))
 const fonts = new Map()
 const assets = []
 const drawings = new Map()
@@ -81,16 +80,32 @@ function lockup(x, y, size, fill = colors.ink) {
   return mark(x, y, size, seal) + text('Sekisho', x + size * 1.22, y + size * 0.76, size * 0.74, 620, fill, 'left', -0.03)
 }
 
-// Center the visible artwork, rather than the font's advance widths and sidebearings.
+// Original angular lettering: square bowls, heavy bars, and diagonal blade-like cuts.
+// Bounds include the seal's visible inset so the complete artwork is centered.
 function readmeLockup(fill) {
-  const size = 144
-  const shaped = line('Sekisho', 111, 700, 0.015, readmeFont)
-  const wordX = size + 32 - shaped.bounds.minX
-  const width = wordX + shaped.bounds.maxX
-  const x = (720 - width) / 2
-  const baseline = 88 - (shaped.bounds.minY + shaped.bounds.maxY) / 2
-  return mark(x, 16, size, fill === colors.ink ? colors.seal : colors.sealDark) +
-    '<g aria-label="Sekisho" fill="' + fill + '" transform="translate(' + num(x + wordX) + ' ' + num(baseline) + ')">' + shaped.shapes + '</g>'
+  const letters = {
+    S: 'M68 0H0V58H48V80H0V100H68V40H20V20H62Z',
+    E: 'M0 0H68L62 20H20V40H58V60H20V80H68L62 100H0Z',
+    K: 'M0 0H20V40L48 0H70L38 48L70 100H46L20 60V100H0Z',
+    I: 'M0 0H28V100H8V20H0Z',
+    H: 'M0 0H20V40H48V0H68V100H48V60H20V100H0Z',
+    O: 'M0 0H68V100H0ZM20 20V80H48V20Z',
+  }
+  const scale = 1.02
+  const gap = 9
+  let cursor = 0
+  const shapes = [...'SEKISHO'].map((letter) => {
+    const shape = '<path fill-rule="evenodd" transform="translate(' + cursor + ' 0)" d="' + letters[letter] + '"/>'
+    cursor += (letter === 'I' ? 28 : letter === 'K' ? 70 : 68) + gap
+    return shape
+  }).join('')
+  const sealSize = 144
+  const sealInset = sealSize / 16
+  const visibleSeal = sealSize * 0.875
+  const wordWidth = (cursor - gap) * scale
+  const left = (720 - visibleSeal - 32 - wordWidth) / 2
+  return mark(left - sealInset, 16, sealSize, fill === colors.ink ? colors.seal : colors.sealDark) +
+    '<g aria-label="Sekisho" fill="' + fill + '" transform="translate(' + num(left + visibleSeal + 32) + ' 37) scale(' + scale + ')">' + shapes + '</g>'
 }
 
 function document(w, h, body, title) {
@@ -120,7 +135,7 @@ function asset(name, w, h, body, options = {}) {
 for (const [theme, fg] of [['black', colors.ink], ['white', colors.paper]]) {
   asset('logos/mark-' + theme, 1024, 1024, mark(0, 0, 1024, fg), { transparent: true })
   asset('logos/seal-' + theme, 1024, 1024, mark(0, 0, 1024, fg === colors.ink ? colors.seal : colors.sealDark), { transparent: true })
-  asset('logos/readme-mincho-' + theme, 720, 176, readmeLockup(fg), { transparent: true })
+  asset('logos/readme-angular-' + theme, 720, 176, readmeLockup(fg), { transparent: true })
   asset('logos/stacked-' + theme, 640, 600, mark(176, 44, 288, fg === colors.ink ? colors.seal : colors.sealDark) + text('Sekisho', 320, 476, 118, 620, fg, 'center', -0.03), { transparent: true })
   asset('logos/wordmark-' + theme, 960, 240, text('Sekisho', 480, 183, 206, 620, fg, 'center', -0.03), { transparent: true, hasMark: false })
 }
@@ -267,7 +282,6 @@ const manifest = {
   projectMarkSource: 'docs/assets/logo.svg',
   markSha256: createHash('sha256').update(paths.join('\n')).digest('hex'),
   font: { name: 'Geist', weights: [450, 500, 550, 600, 620], source: 'source/Geist.ttf', license: 'source/OFL.txt', package: 'geist@1.5.1 dist/fonts/geist-sans/Geist-Variable.ttf' },
-  readmeFont: { name: 'Kaisei Tokumin', weight: 700, source: 'source/KaiseiTokumin-Bold.ttf', license: 'source/KaiseiTokumin-OFL.txt', upstream: 'https://github.com/google/fonts/tree/main/ofl/kaiseitokumin' },
   assets,
 }
 writeFileSync(resolve(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
@@ -277,7 +291,7 @@ if (!standalone) {
   copyFileSync(resolve(root, 'docs/assets/logo.svg'), resolve(out, 'source/mark.svg'))
   if (existsSync(resolve(root, 'docs/assets/logo-small.svg'))) copyFileSync(resolve(root, 'docs/assets/logo-small.svg'), resolve(out, 'source/mark-small.svg'))
   copyFileSync(resolve(root, 'LICENSE'), resolve(out, 'LICENSE'))
-  for (const name of ['Geist.ttf', 'OFL.txt', 'KaiseiTokumin-Bold.ttf', 'KaiseiTokumin-OFL.txt']) copyFileSync(resolve(source, name), resolve(out, 'source', name))
+  for (const name of ['Geist.ttf', 'OFL.txt']) copyFileSync(resolve(source, name), resolve(out, 'source', name))
   copyFileSync(resolve(root, 'tools/brand/guide.md'), resolve(out, 'README.md'))
   mkdirSync(resolve(out, 'source/generator'), { recursive: true })
   for (const name of ['build.mjs', 'check.mjs', 'pnpm-lock.yaml']) {
@@ -302,7 +316,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 writeFileSync(resolve(out, 'preview.html'), html)
 if (!standalone) {
   // Only promote the assets used by repository documentation. Full exports stay in dist.
-  for (const name of ['logos/readme-mincho-black.svg', 'logos/readme-mincho-white.svg', 'social/github-dark.svg', 'social/github-dark.png', 'tokens.json']) {
+  for (const name of ['logos/readme-angular-black.svg', 'logos/readme-angular-white.svg', 'social/github-dark.svg', 'social/github-dark.png', 'tokens.json']) {
     const target = resolve(root, 'brand', name)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(resolve(out, name), target)
