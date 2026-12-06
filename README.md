@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/lockup-white.svg">
-    <img src="brand/logos/lockup-black.svg" alt="Sekisho" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/lockup-white.svg?v=2">
+    <img src="brand/logos/lockup-black.svg?v=2" alt="Sekisho" width="407">
   </picture>
 </h1>
 

@@ -19,6 +19,7 @@ const small = existsSync(resolve(root, standalone ? 'source/mark-small.svg' : 'd
   : approved
 const smallPaths = [...small.matchAll(/<path\b[^>]*\sd="([^"]+)"/g)].map((m) => '<path fill-rule="evenodd" d="' + m[1] + '"/>').join('')
 const baseFont = fontkit.openSync(resolve(source, 'Geist.ttf'))
+const readmeFont = fontkit.openSync(resolve(source, 'KaiseiTokumin-Bold.ttf'))
 const fonts = new Map()
 const assets = []
 const drawings = new Map()
@@ -38,8 +39,7 @@ function font(weight) {
   return fonts.get(weight)
 }
 
-function line(value, size, weight = 500, tracking = -0.02) {
-  const face = font(weight)
+function line(value, size, weight = 500, tracking = -0.02, face = font(weight)) {
   const run = face.layout(value)
   const scale = size / face.unitsPerEm
   let cursor = 0
@@ -81,6 +81,18 @@ function lockup(x, y, size, fill = colors.ink) {
   return mark(x, y, size, seal) + text('Sekisho', x + size * 1.22, y + size * 0.76, size * 0.74, 620, fill, 'left', -0.03)
 }
 
+// Center the visible artwork, rather than the font's advance widths and sidebearings.
+function readmeLockup(fill) {
+  const size = 144
+  const shaped = line('Sekisho', 111, 700, 0.015, readmeFont)
+  const wordX = size + 32 - shaped.bounds.minX
+  const width = wordX + shaped.bounds.maxX
+  const x = (720 - width) / 2
+  const baseline = 88 - (shaped.bounds.minY + shaped.bounds.maxY) / 2
+  return mark(x, 16, size, fill === colors.ink ? colors.seal : colors.sealDark) +
+    '<g aria-label="Sekisho" fill="' + fill + '" transform="translate(' + num(x + wordX) + ' ' + num(baseline) + ')">' + shaped.shapes + '</g>'
+}
+
 function document(w, h, body, title) {
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img"><title>' + esc(title) + '</title>' + body + '</svg>\n'
 }
@@ -108,7 +120,7 @@ function asset(name, w, h, body, options = {}) {
 for (const [theme, fg] of [['black', colors.ink], ['white', colors.paper]]) {
   asset('logos/mark-' + theme, 1024, 1024, mark(0, 0, 1024, fg), { transparent: true })
   asset('logos/seal-' + theme, 1024, 1024, mark(0, 0, 1024, fg === colors.ink ? colors.seal : colors.sealDark), { transparent: true })
-  asset('logos/lockup-' + theme, 720, 176, lockup(16, 16, 144, fg), { transparent: true })
+  asset('logos/lockup-' + theme, 720, 176, readmeLockup(fg), { transparent: true })
   asset('logos/stacked-' + theme, 640, 600, mark(176, 44, 288, fg === colors.ink ? colors.seal : colors.sealDark) + text('Sekisho', 320, 476, 118, 620, fg, 'center', -0.03), { transparent: true })
   asset('logos/wordmark-' + theme, 960, 240, text('Sekisho', 480, 183, 206, 620, fg, 'center', -0.03), { transparent: true, hasMark: false })
 }
@@ -255,6 +267,7 @@ const manifest = {
   projectMarkSource: 'docs/assets/logo.svg',
   markSha256: createHash('sha256').update(paths.join('\n')).digest('hex'),
   font: { name: 'Geist', weights: [450, 500, 550, 600, 620], source: 'source/Geist.ttf', license: 'source/OFL.txt', package: 'geist@1.5.1 dist/fonts/geist-sans/Geist-Variable.ttf' },
+  readmeFont: { name: 'Kaisei Tokumin', weight: 700, source: 'source/KaiseiTokumin-Bold.ttf', license: 'source/KaiseiTokumin-OFL.txt', upstream: 'https://github.com/google/fonts/tree/main/ofl/kaiseitokumin' },
   assets,
 }
 writeFileSync(resolve(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
@@ -264,7 +277,7 @@ if (!standalone) {
   copyFileSync(resolve(root, 'docs/assets/logo.svg'), resolve(out, 'source/mark.svg'))
   if (existsSync(resolve(root, 'docs/assets/logo-small.svg'))) copyFileSync(resolve(root, 'docs/assets/logo-small.svg'), resolve(out, 'source/mark-small.svg'))
   copyFileSync(resolve(root, 'LICENSE'), resolve(out, 'LICENSE'))
-  for (const name of ['Geist.ttf', 'OFL.txt']) copyFileSync(resolve(source, name), resolve(out, 'source', name))
+  for (const name of ['Geist.ttf', 'OFL.txt', 'KaiseiTokumin-Bold.ttf', 'KaiseiTokumin-OFL.txt']) copyFileSync(resolve(source, name), resolve(out, 'source', name))
   copyFileSync(resolve(root, 'tools/brand/guide.md'), resolve(out, 'README.md'))
   mkdirSync(resolve(out, 'source/generator'), { recursive: true })
   for (const name of ['build.mjs', 'check.mjs', 'pnpm-lock.yaml']) {

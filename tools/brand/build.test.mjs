@@ -16,9 +16,9 @@ test('exports a complete portable kit without overwriting maintained source docu
   const source = resolve(fixture, 'brand/source')
   for (const path of [tool, source, resolve(fixture, 'docs/assets')]) mkdirSync(path, { recursive: true })
   for (const name of ['build.mjs', 'check.mjs', 'package.json', 'pnpm-lock.yaml']) copyFileSync(resolve(tooling, name), resolve(tool, name))
-  symlinkSync(resolve(tooling, 'node_modules'), resolve(tool, 'node_modules'), 'dir')
+  symlinkSync(resolve(tooling, 'node_modules'), resolve(tool, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
   // The font is a rendering dependency; the mark and documents are synthetic fixtures.
-  for (const name of ['Geist.ttf', 'OFL.txt']) copyFileSync(resolve(project, 'brand/source', name), resolve(source, name))
+  for (const name of ['Geist.ttf', 'OFL.txt', 'KaiseiTokumin-Bold.ttf', 'KaiseiTokumin-OFL.txt']) copyFileSync(resolve(project, 'brand/source', name), resolve(source, name))
   const mark = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M16 16h80v80H16Z"/><path d="M144 144h80v80h-80Z"/></svg>'
   writeFileSync(resolve(fixture, 'docs/assets/logo.svg'), mark)
   writeFileSync(resolve(fixture, 'LICENSE'), 'Synthetic license fixture')
@@ -36,7 +36,7 @@ test('exports a complete portable kit without overwriting maintained source docu
 
   const before = JSON.parse(readFileSync(resolve(output, 'manifest.json'), 'utf8')).assets
   const portable = resolve(output, 'source/generator')
-  symlinkSync(resolve(tooling, 'node_modules'), resolve(portable, 'node_modules'), 'dir')
+  symlinkSync(resolve(tooling, 'node_modules'), resolve(portable, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
   execFileSync(process.execPath, ['build.mjs', '--standalone'], { cwd: portable, timeout: 60_000 })
   execFileSync(process.execPath, ['check.mjs', '--standalone'], { cwd: portable, timeout: 60_000 })
   const after = JSON.parse(readFileSync(resolve(output, 'manifest.json'), 'utf8')).assets
