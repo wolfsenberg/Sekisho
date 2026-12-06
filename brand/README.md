@@ -6,7 +6,7 @@ This directory keeps the assets used by repository documentation, color values, 
 
 | Files | Purpose |
 | --- | --- |
-| `logos/lockup-black.svg`, `logos/lockup-white.svg` | The horizontal logo used in the README |
+| `logos/readme-mincho-black.svg`, `logos/readme-mincho-white.svg` | The horizontal logo used in the README |
 | `social/github-dark.svg`, `social/github-dark.png` | The selected GitHub social preview |
 | `source/Geist.ttf`, `source/OFL.txt` | The wordmark font and its license for reproducible exports |
 | `source/KaiseiTokumin-Bold.ttf`, `source/KaiseiTokumin-OFL.txt` | Japanese Mincho lettering and its license for the README lockups |
