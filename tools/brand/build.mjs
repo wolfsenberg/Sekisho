@@ -38,7 +38,8 @@ function font(weight) {
   return fonts.get(weight)
 }
 
-function line(value, size, weight = 500, tracking = -0.02, face = font(weight)) {
+function line(value, size, weight = 500, tracking = -0.02) {
+  const face = font(weight)
   const run = face.layout(value)
   const scale = size / face.unitsPerEm
   let cursor = 0
@@ -80,35 +81,6 @@ function lockup(x, y, size, fill = colors.ink) {
   return mark(x, y, size, seal) + text('Sekisho', x + size * 1.22, y + size * 0.76, size * 0.74, 620, fill, 'left', -0.03)
 }
 
-// Original light ink lettering with rounded strokes and gently curved terminals.
-// Include stroke extents and the seal inset when centering the visible artwork.
-function readmeLockup(fill) {
-  const letters = {
-    S: 'M62 7Q40 0 15 5Q0 9 2 27Q3 42 24 46L44 50Q65 55 64 73Q63 94 42 98Q20 102 0 94',
-    E: 'M64 4H3V96H64M3 49H53',
-    K: 'M3 3V97M63 3L5 55M29 35Q42 65 65 97',
-    I: 'M12 3V97',
-    H: 'M3 3V97M63 3V97M3 49H63',
-    O: 'M33 3Q3 3 3 30V70Q3 97 33 97Q63 97 63 70V30Q63 3 33 3Z',
-  }
-  const scale = 1.05
-  const stroke = 10
-  const gap = 13
-  let cursor = 0
-  const shapes = [...'SEKISHO'].map((letter) => {
-    const shape = '<path transform="translate(' + cursor + ' 0)" d="' + letters[letter] + '"/>'
-    cursor += (letter === 'I' ? 24 : 66) + gap
-    return shape
-  }).join('')
-  const sealSize = 144
-  const sealInset = sealSize / 16
-  const visibleSeal = sealSize * 0.875
-  const wordWidth = (cursor - gap + stroke) * scale
-  const left = (720 - visibleSeal - 32 - wordWidth) / 2
-  return mark(left - sealInset, 16, sealSize, fill === colors.ink ? colors.seal : colors.sealDark) +
-    '<g aria-label="Sekisho" fill="none" stroke="' + fill + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-linejoin="round" transform="translate(' + num(left + visibleSeal + 32 + stroke * scale / 2) + ' 35.5) scale(' + scale + ')">' + shapes + '</g>'
-}
-
 function document(w, h, body, title) {
   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img"><title>' + esc(title) + '</title>' + body + '</svg>\n'
 }
@@ -136,7 +108,7 @@ function asset(name, w, h, body, options = {}) {
 for (const [theme, fg] of [['black', colors.ink], ['white', colors.paper]]) {
   asset('logos/mark-' + theme, 1024, 1024, mark(0, 0, 1024, fg), { transparent: true })
   asset('logos/seal-' + theme, 1024, 1024, mark(0, 0, 1024, fg === colors.ink ? colors.seal : colors.sealDark), { transparent: true })
-  asset('logos/readme-ink-' + theme, 720, 176, readmeLockup(fg), { transparent: true })
+  asset('logos/lockup-' + theme, 720, 176, lockup(16, 16, 144, fg), { transparent: true })
   asset('logos/stacked-' + theme, 640, 600, mark(176, 44, 288, fg === colors.ink ? colors.seal : colors.sealDark) + text('Sekisho', 320, 476, 118, 620, fg, 'center', -0.03), { transparent: true })
   asset('logos/wordmark-' + theme, 960, 240, text('Sekisho', 480, 183, 206, 620, fg, 'center', -0.03), { transparent: true, hasMark: false })
 }
@@ -317,7 +289,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 writeFileSync(resolve(out, 'preview.html'), html)
 if (!standalone) {
   // Only promote the assets used by repository documentation. Full exports stay in dist.
-  for (const name of ['logos/readme-ink-black.svg', 'logos/readme-ink-white.svg', 'social/github-dark.svg', 'social/github-dark.png', 'tokens.json']) {
+  for (const name of ['logos/lockup-black.svg', 'logos/lockup-white.svg', 'social/github-dark.svg', 'social/github-dark.png', 'tokens.json']) {
     const target = resolve(root, 'brand', name)
     mkdirSync(dirname(target), { recursive: true })
     copyFileSync(resolve(out, name), target)

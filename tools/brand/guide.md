@@ -9,7 +9,7 @@ Open `preview.html` locally to browse and filter the artwork. Use `overview.png`
 | Use | Recommended file | Size / format |
 | --- | --- | --- |
 | Standalone symbol | `logos/mark-black.svg` or `mark-white.svg` | Transparent SVG + 1024px PNG |
-| Horizontal logo | `logos/readme-ink-black.svg` or `readme-ink-white.svg` | Transparent SVG + 720 × 176 PNG |
+| Horizontal logo | `logos/lockup-black.svg` or `lockup-white.svg` | Transparent SVG + 720 × 176 PNG |
 | Stacked logo | `logos/stacked-black.svg` or `stacked-white.svg` | Transparent SVG + 640 × 600 PNG |
 | Wordmark only | `logos/wordmark-black.svg` or `wordmark-white.svg` | Transparent SVG + 960 × 240 PNG |
 | GitHub / community avatar | `icons/avatar-dark.png` or `avatar-light.png` | 1024 × 1024; safe for circular cropping |
@@ -58,8 +58,8 @@ The repository README uses the transparent horizontal logo pair with compact lic
 
 ```html
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/logos/readme-ink-white.svg">
-  <img src="brand/logos/readme-ink-black.svg" alt="Sekisho" width="407">
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logos/lockup-white.svg">
+  <img src="brand/logos/lockup-black.svg" alt="Sekisho" width="420">
 </picture>
 ```
 

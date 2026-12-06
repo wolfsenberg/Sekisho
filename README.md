@@ -1,11 +1,9 @@
-<p align="center">
+<h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/readme-ink-white.svg">
-    <img src="brand/logos/readme-ink-black.svg" alt="Sekisho" width="407">
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logos/lockup-white.svg">
+    <img src="brand/logos/lockup-black.svg" alt="Sekisho" width="420">
   </picture>
-</p>
-
-<hr>
+</h1>
 
 <p align="center">
   A lightweight, multi-workspace subscription gateway. Codex first.
